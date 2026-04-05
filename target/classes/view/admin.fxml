@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="application.AdminController">
+
+    <top>
+        <HBox spacing="10" style="-fx-background-color: #34495e; -fx-padding: 15;">
+            <Label text="Admin Panel - HSTU Bus Schedule Management"
+                   style="-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+        </HBox>
+    </top>
+
+    <center>
+        <TabPane fx:id="tabPane">
+            <!-- Bus Management Tab -->
+            <Tab text="🚌 Bus Management" closable="false">
+                <VBox spacing="10">
+                    <padding>
+                        <Insets top="10" right="10" bottom="10" left="10"/>
+                    </padding>
+                    <TableView fx:id="busTable" style="-fx-background-color: white;" prefHeight="500">
+                        <columns>
+                            <TableColumn text="Bus No" fx:id="busNumberCol" prefWidth="140"/>
+                            <TableColumn text="Departure" fx:id="departureCol" prefWidth="100"/>
+                            <TableColumn text="From" fx:id="fromCol" prefWidth="120"/>
+                            <TableColumn text="To" fx:id="toCol" prefWidth="120"/>
+                            <TableColumn text="Day" fx:id="dayCol" prefWidth="100"/>
+                            <TableColumn text="Trip For" fx:id="tripForCol" prefWidth="100"/>
+                            <TableColumn text="Driver Name" fx:id="driverNameCol" prefWidth="400"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+
+            <!-- Notifications Management Tab -->
+            <Tab text="📢 Manage Notifications" closable="false">
+                <VBox spacing="10">
+                    <padding>
+                        <Insets top="10" right="10" bottom="10" left="10"/>
+                    </padding>
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Button text="➕ Add Notification" onAction="#handleAddNotification"
+                                style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15;"/>
+                        <Button text="🗑️ Delete Selected" onAction="#handleDeleteNotification"
+                                style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15;"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="🔄 Refresh" onAction="#handleRefreshNotifications"
+                                style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15;"/>
+                    </HBox>
+
+                    <TableView fx:id="notificationTable" prefHeight="500">
+                        <columns>
+                            <TableColumn text="Date , Time" fx:id="notifDateCol" prefWidth="150"/>
+                            <TableColumn text="Type" fx:id="notifTypeCol" prefWidth="100"/>
+                            <TableColumn text="Bus Number" fx:id="notifBusCol" prefWidth="120"/>
+                            <TableColumn text="Message" fx:id="notifMessageCol" prefWidth="450"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+        </TabPane>
+    </center>
+
+    <bottom>
+        <VBox spacing="10" style="-fx-background-color: #2c3e50; -fx-padding: 15;">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Button text="Add Bus" onAction="#handleAddBus"
+                        style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15;"/>
+                <Button text="Remove Selected" onAction="#handleRemoveBus"
+                        style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15;"/>
+                <Button text="Delay Bus" onAction="#handleDelayBus"
+                        style="-fx-background-color: #f39c12; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15;"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label text="Filters:" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
+                <ComboBox fx:id="dayFilter" promptText="Day Type"
+                          style="-fx-background-color: white; -fx-padding: 8;" onAction="#handleFilterChanged"/>
+                <ComboBox fx:id="tripFilter" promptText="Trip For"
+                          style="-fx-background-color: white; -fx-padding: 8;" onAction="#handleFilterChanged"/>
+                <TextField fx:id="searchField" promptText="Search buses..." onKeyReleased="#handleSearch"
+                           style="-fx-background-color: white; -fx-padding: 8; -fx-pref-width: 200;"/>
+                <Button text="Refresh" onAction="#handleRefresh"
+                        style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15;"/>
+            </HBox>
+        </VBox>
+    </bottom>
+</BorderPane>
