@@ -5,5 +5,6 @@ application\AdminController$1.class
 model\Driver.class
 application\NotificationController$2.class
 application\AdminController$2.class
+application\DriverInfoController.class
 application\NotificationController$1.class
 model\Notification.class

@@ -3,11 +3,15 @@ package application;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.GridPane;
 import javafx.geometry.Insets;
+import javafx.stage.Stage;
 import model.Bus;
+import model.Driver;
 import model.Notification;
 
 import java.sql.*;
@@ -15,6 +19,7 @@ import java.util.Optional;
 
 public class AdminController {
 
+    // Bus Management Fields
     @FXML private TableView<Bus> busTable;
     @FXML private TableColumn<Bus, String> busNumberCol;
     @FXML private TableColumn<Bus, String> departureCol;
@@ -24,23 +29,36 @@ public class AdminController {
     @FXML private TableColumn<Bus, String> tripForCol;
     @FXML private TableColumn<Bus, String> driverNameCol;
 
+    // Driver Management Fields
+    @FXML private TableView<Driver> driverTable;
+    @FXML private TableColumn<Driver, String> driverNameTableCol;
+    @FXML private TableColumn<Driver, String> driverPhoneCol;
+    @FXML private TextField driverSearchField;
+    @FXML private TextField driverNameField;
+    @FXML private TextField phoneNumberField;
+    @FXML private Label driverStatusLabel;
+
+    // Notification Management Fields
     @FXML private TableView<Notification> notificationTable;
     @FXML private TableColumn<Notification, String> notifMessageCol;
     @FXML private TableColumn<Notification, String> notifTypeCol;
     @FXML private TableColumn<Notification, String> notifBusCol;
     @FXML private TableColumn<Notification, String> notifDateCol;
 
+    // Filter Fields
     @FXML private ComboBox<String> dayFilter;
     @FXML private ComboBox<String> tripFilter;
     @FXML private TextField searchField;
     @FXML private TabPane tabPane;
 
+    // Observable Lists
     private final ObservableList<Bus> busList = FXCollections.observableArrayList();
+    private final ObservableList<Driver> driverList = FXCollections.observableArrayList();
     private final ObservableList<Notification> notificationList = FXCollections.observableArrayList();
 
     @FXML
     public void initialize() {
-        // Initialize bus table columns
+        // Initialize Bus Table Columns
         busNumberCol.setCellValueFactory(new PropertyValueFactory<>("busNumber"));
         departureCol.setCellValueFactory(new PropertyValueFactory<>("departureTime"));
         fromCol.setCellValueFactory(new PropertyValueFactory<>("fromPlace"));
@@ -76,7 +94,11 @@ public class AdminController {
             }
         });
 
-        // Initialize notification table columns
+        // Initialize Driver Table Columns
+        driverNameTableCol.setCellValueFactory(new PropertyValueFactory<>("driverName"));
+        driverPhoneCol.setCellValueFactory(new PropertyValueFactory<>("phoneNumber"));
+
+        // Initialize Notification Table Columns
         notifMessageCol.setCellValueFactory(new PropertyValueFactory<>("message"));
         notifTypeCol.setCellValueFactory(new PropertyValueFactory<>("notificationType"));
         notifBusCol.setCellValueFactory(new PropertyValueFactory<>("busNumber"));
@@ -109,16 +131,21 @@ public class AdminController {
             }
         });
 
-        // Initialize filters
+        // Initialize Filters
         dayFilter.getItems().addAll("All", "Weekday", "Friday", "Saturday");
         dayFilter.getSelectionModel().select("All");
 
         tripFilter.getItems().addAll("All", "Student", "Teacher", "Stuff");
         tripFilter.getSelectionModel().select("All");
 
+        // Load all data
         loadBuses();
+        loadDrivers();
         loadNotifications();
+        setupDriverSearchFilter();
     }
+
+    // ==================== BUS MANAGEMENT METHODS ====================
 
     private void loadBuses() {
         busList.clear();
@@ -178,29 +205,6 @@ public class AdminController {
         } catch (SQLException e) {
             e.printStackTrace();
             showAlert(Alert.AlertType.ERROR, "Database Error", "Failed to load buses: " + e.getMessage());
-        }
-    }
-
-    private void loadNotifications() {
-        notificationList.clear();
-        try (Connection conn = DBUtil.connect();
-             PreparedStatement ps = conn.prepareStatement(
-                     "SELECT * FROM notifications WHERE is_active = 1 ORDER BY created_at DESC");
-             ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) {
-                notificationList.add(new Notification(
-                        rs.getInt("id"),
-                        rs.getString("message"),
-                        rs.getString("notification_type"),
-                        rs.getString("bus_number"),
-                        rs.getString("created_at"),
-                        rs.getInt("is_active")
-                ));
-            }
-            notificationTable.setItems(notificationList);
-        } catch (SQLException e) {
-            e.printStackTrace();
         }
     }
 
@@ -286,7 +290,6 @@ public class AdminController {
                 for (int i = 0; i < 7; i++) ps.setString(i + 1, vals[i]);
                 ps.executeUpdate();
 
-                // AUTO NOTIFICATION: Bus added
                 String message = "🚌 NEW BUS ADDED: Bus " + vals[0] + " at " + vals[1] + " from " + vals[3] + " to " + vals[4];
                 DBUtil.addNotification(message, "added", vals[0]);
 
@@ -317,7 +320,6 @@ public class AdminController {
                     ps.setInt(1, selected.getId());
                     ps.executeUpdate();
 
-                    // AUTO NOTIFICATION: Bus cancelled
                     String message = "❌ BUS CANCELLED: Bus " + selected.getBusNumber() +
                             " (" + selected.getDepartureTime() + " from " + selected.getFromPlace() +
                             " to " + selected.getToPlace() + ")";
@@ -356,6 +358,163 @@ public class AdminController {
 
             showAlert(Alert.AlertType.INFORMATION, "Success", "Delay notification sent to students!");
             loadNotifications();
+        }
+    }
+
+    // ==================== DRIVER MANAGEMENT METHODS ====================
+
+    private void loadDrivers() {
+        driverList.clear();
+        try (Connection conn = DBUtil.connect();
+             Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery("SELECT * FROM drivers ORDER BY driver_name")) {
+
+            while (rs.next()) {
+                driverList.add(new Driver(
+                        rs.getInt("id"),
+                        rs.getString("driver_name"),
+                        rs.getString("phone_number")
+                ));
+            }
+            driverTable.setItems(driverList);
+            driverStatusLabel.setText("Total Drivers: " + driverList.size());
+        } catch (SQLException e) {
+            e.printStackTrace();
+            showAlert(Alert.AlertType.ERROR, "Database Error", "Failed to load drivers: " + e.getMessage());
+        }
+    }
+
+    private void setupDriverSearchFilter() {
+        if (driverSearchField != null) {
+            driverSearchField.textProperty().addListener((observable, oldValue, newValue) -> {
+                if (newValue == null || newValue.isEmpty()) {
+                    loadDrivers();
+                } else {
+                    ObservableList<Driver> filteredList = FXCollections.observableArrayList();
+                    try (Connection conn = DBUtil.connect();
+                         PreparedStatement ps = conn.prepareStatement(
+                                 "SELECT * FROM drivers WHERE driver_name LIKE ? OR phone_number LIKE ? ORDER BY driver_name")) {
+                        String searchPattern = "%" + newValue + "%";
+                        ps.setString(1, searchPattern);
+                        ps.setString(2, searchPattern);
+                        ResultSet rs = ps.executeQuery();
+                        while (rs.next()) {
+                            filteredList.add(new Driver(
+                                    rs.getInt("id"),
+                                    rs.getString("driver_name"),
+                                    rs.getString("phone_number")
+                            ));
+                        }
+                        driverTable.setItems(filteredList);
+                        driverStatusLabel.setText("Found " + filteredList.size() + " drivers");
+                    } catch (SQLException e) {
+                        e.printStackTrace();
+                    }
+                }
+            });
+        }
+    }
+
+    @FXML
+    private void handleAddDriver() {
+        String name = driverNameField.getText().trim();
+        String phone = phoneNumberField.getText().trim();
+
+        if (name.isEmpty() || phone.isEmpty()) {
+            driverStatusLabel.setText("❌ Please enter both driver name and phone number");
+            showAlert(Alert.AlertType.WARNING, "Incomplete Data", "Please enter both driver name and phone number");
+            return;
+        }
+
+        if (!phone.matches("\\d{11,}")) {
+            driverStatusLabel.setText("❌ Please enter a valid phone number (at least 11 digits)");
+            showAlert(Alert.AlertType.WARNING, "Invalid Phone Number", "Please enter a valid phone number (at least 11 digits)");
+            return;
+        }
+
+        try (Connection conn = DBUtil.connect();
+             PreparedStatement ps = conn.prepareStatement("INSERT INTO drivers (driver_name, phone_number) VALUES (?,?)")) {
+            ps.setString(1, name);
+            ps.setString(2, phone);
+            ps.executeUpdate();
+            driverNameField.clear();
+            phoneNumberField.clear();
+            driverStatusLabel.setText("✅ Driver '" + name + "' added successfully!");
+            showAlert(Alert.AlertType.INFORMATION, "Success", "Driver '" + name + "' has been added.");
+            loadDrivers();
+        } catch (SQLException e) {
+            driverStatusLabel.setText("❌ Error adding driver: " + e.getMessage());
+            showAlert(Alert.AlertType.ERROR, "Database Error", "Failed to add driver: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void handleRemoveDriver() {
+        Driver selected = driverTable.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            driverStatusLabel.setText("❌ Please select a driver to remove");
+            showAlert(Alert.AlertType.WARNING, "No Selection", "Please select a driver to remove");
+            return;
+        }
+
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
+                "Delete driver '" + selected.getDriverName() + "'?\n\nThis action cannot be undone.",
+                ButtonType.OK, ButtonType.CANCEL);
+        alert.setTitle("Confirm Deletion");
+        alert.setHeaderText("Remove Driver");
+
+        alert.showAndWait().ifPresent(bt -> {
+            if (bt == ButtonType.OK) {
+                try (Connection conn = DBUtil.connect();
+                     PreparedStatement ps = conn.prepareStatement("DELETE FROM drivers WHERE id=?")) {
+                    ps.setInt(1, selected.getId());
+                    int rowsAffected = ps.executeUpdate();
+                    if (rowsAffected > 0) {
+                        driverStatusLabel.setText("✅ Driver '" + selected.getDriverName() + "' removed successfully!");
+                        showAlert(Alert.AlertType.INFORMATION, "Success", "Driver '" + selected.getDriverName() + "' has been removed.");
+                        loadDrivers();
+                    }
+                } catch (SQLException e) {
+                    driverStatusLabel.setText("❌ Error removing driver: " + e.getMessage());
+                    showAlert(Alert.AlertType.ERROR, "Database Error", "Failed to remove driver: " + e.getMessage());
+                    e.printStackTrace();
+                }
+            }
+        });
+    }
+
+    @FXML
+    private void handleRefreshDrivers() {
+        loadDrivers();
+        if (driverSearchField != null) {
+            driverSearchField.clear();
+        }
+        driverStatusLabel.setText("✅ Driver list refreshed!");
+    }
+
+    // ==================== NOTIFICATION MANAGEMENT METHODS ====================
+
+    private void loadNotifications() {
+        notificationList.clear();
+        try (Connection conn = DBUtil.connect();
+             PreparedStatement ps = conn.prepareStatement(
+                     "SELECT * FROM notifications WHERE is_active = 1 ORDER BY created_at DESC");
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                notificationList.add(new Notification(
+                        rs.getInt("id"),
+                        rs.getString("message"),
+                        rs.getString("notification_type"),
+                        rs.getString("bus_number"),
+                        rs.getString("created_at"),
+                        rs.getInt("is_active")
+                ));
+            }
+            notificationTable.setItems(notificationList);
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
     }
 
@@ -446,6 +605,44 @@ public class AdminController {
     private void handleRefreshNotifications() {
         loadNotifications();
     }
+
+    // ==================== LOGOUT METHOD ====================
+
+    @FXML
+    private void handleLogout() {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                "Are you sure you want to logout?",
+                ButtonType.YES, ButtonType.NO);
+        confirm.setTitle("Logout");
+        confirm.setHeaderText("Confirm Logout");
+
+        confirm.showAndWait().ifPresent(bt -> {
+            if (bt == ButtonType.YES) {
+                try {
+                    Stage stage = (Stage) busTable.getScene().getWindow();
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/login.fxml"));
+                    Scene scene = new Scene(loader.load(), 500, 500);
+
+                    try {
+                        java.net.URL cssUrl = getClass().getResource("/css/styles.css");
+                        if (cssUrl != null) {
+                            scene.getStylesheets().add(cssUrl.toExternalForm());
+                        }
+                    } catch (Exception e) {
+                        System.out.println("Could not load CSS: " + e.getMessage());
+                    }
+
+                    stage.setScene(scene);
+                    stage.setTitle("HSTU Dynamic Bus Schedule");
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    showAlert(Alert.AlertType.ERROR, "Logout Error", "Failed to logout: " + e.getMessage());
+                }
+            }
+        });
+    }
+
+    // ==================== HELPER METHODS ====================
 
     private void showAlert(Alert.AlertType type, String title, String content) {
         Alert alert = new Alert(type);

@@ -10,13 +10,37 @@
       style="-fx-background-color: linear-gradient(to bottom right, #2c3e50, #3498db);">
 
     <padding>
-        <Insets top="40" right="40" bottom="40" left="40" />
+        <Insets top="150" right="40" bottom="40" left="40"/>
     </padding>
 
     <Label text="🚌 HSTU Dynamic Bus Schedule"
            style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: white;"/>
 
-    <VBox spacing="15" alignment="CENTER">
+    <!-- Main Buttons Panel -->
+    <VBox fx:id="mainButtonsPanel" spacing="20" alignment="CENTER" visible="true">
+        <Button text="👑 Admin Login" onAction="#handleAdminLogin"
+                style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 16px; -fx-padding: 15 50; -fx-background-radius: 10;"
+                prefWidth="300"/>
+
+        <Button text="🚌 Bus Schedule" onAction="#handleBusSchedule"
+                style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 16px; -fx-padding: 15 50; -fx-background-radius: 10;"
+                prefWidth="300"/>
+
+        <Button text="👨‍✈️ Drivers Information" onAction="#handleDriverInformation"
+                style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold; -fx-font-size: 16px; -fx-padding: 15 50; -fx-background-radius: 10;"
+                prefWidth="300"/>
+
+        <Label text="Welcome to HSTU Bus Schedule System"
+               style="-fx-text-fill: #ecf0f1; -fx-font-size: 14px; -fx-padding: 20 0 0 0;"/>
+    </VBox>
+
+    <!-- Login Panel (Initially Hidden) -->
+    <VBox fx:id="loginPanel" spacing="15" alignment="CENTER" visible="false">
+        <padding>
+            <Insets top="5" right="440" bottom="40" left="440"/>
+        </padding>
+
+
         <TextField fx:id="usernameField" promptText="Username"
                    style="-fx-pref-width: 280; -fx-padding: 12; -fx-background-radius: 5;"/>
         <PasswordField fx:id="passwordField" promptText="Password"
@@ -25,15 +49,12 @@
         <Button text="🔐 Login" onAction="#handleLogin" defaultButton="true"
                 style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 12 30; -fx-background-radius: 5;"/>
 
-        <Button text="👨‍✈️ Driver Login" onAction="#handleDriverLogin"
-                style="-fx-background-color: #e67e22; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 12 30; -fx-background-radius: 5;"/>
+        <Button text="◀ Back" onAction="#handleBackToMain"
+                style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 12 30; -fx-background-radius: 5;"/>
 
         <Label fx:id="statusLabel" style="-fx-text-fill: #e74c3c; -fx-font-weight: bold;"/>
 
-        <HBox spacing="10">
-            <Label text="Demo Credentials:" style="-fx-text-fill: white;"/>
-            <Label text="Admin: admin/admin123" style="-fx-text-fill: #ecf0f1; -fx-font-size: 11px;"/>
-            <Label text="Student: student/student123" style="-fx-text-fill: #ecf0f1; -fx-font-size: 11px;"/>
-        </HBox>
+
     </VBox>
+
 </VBox>

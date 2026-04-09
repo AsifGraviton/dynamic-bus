@@ -14,36 +14,46 @@
 
     <!-- Header -->
     <HBox spacing="10" style="-fx-background-color: #2c3e50; -fx-padding: 15; -fx-background-radius: 10;">
-        <Label text="HSTU Dynamic Bus Schedule - Student Panel"
+        <Label text="🚌 HSTU Dynamic Bus Schedule - Student Panel"
                style="-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold;"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button text="View Notifications" onAction="#handleViewNotifications"
-                style="-fx-background-color: #e67e22; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15;"/>
+        <Button text="🔔 Notifications" onAction="#handleViewNotifications"
+                style="-fx-background-color: #e67e22; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5;"/>
+        <Button text="🚪 Exit" onAction="#handleLogout"
+                style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5;"/>
     </HBox>
 
     <!-- Search Bar -->
     <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 10 0 10 0;">
-        <Label text="🔍 Search:" style="-fx-font-weight: bold;"/>
-        <TextField fx:id="searchField" promptText="Search by bus, route, driver..."
-                   HBox.hgrow="ALWAYS"/>
-        <Button text="Refresh" onAction="#handleRefresh"
-                style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15;"/>
+        <Label text="🔍 Search:" style="-fx-font-weight: bold; -fx-font-size: 14px;"/>
+        <TextField fx:id="searchField" promptText="Search by bus number, route, driver name, time..."
+                   HBox.hgrow="ALWAYS"
+                   style="-fx-padding: 10; -fx-background-radius: 5; -fx-border-radius: 5;"/>
+        <Button text="🔄 Refresh" onAction="#handleRefresh"
+                style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 20; -fx-background-radius: 5;"/>
     </HBox>
 
     <!-- Bus Schedule Table -->
-    <TableView fx:id="busTable" prefHeight="500">
+    <TableView fx:id="busTable" prefHeight="550" style="-fx-background-color: white;">
         <columns>
             <TableColumn text="🚌 Bus No" fx:id="busNumberCol" prefWidth="140"/>
             <TableColumn text="⏰ Departure" fx:id="departureCol" prefWidth="100"/>
-            <TableColumn text="📍 From" fx:id="fromCol" prefWidth="120"/>
-            <TableColumn text="🎯 To" fx:id="toCol" prefWidth="120"/>
+            <TableColumn text="📍 From" fx:id="fromCol" prefWidth="150"/>
+            <TableColumn text="🎯 To" fx:id="toCol" prefWidth="150"/>
             <TableColumn text="📅 Day" fx:id="dayCol" prefWidth="100"/>
-            <TableColumn text="👥 Trip For" fx:id="tripForCol" prefWidth="100"/>
+            <TableColumn text="👥 Trip For" fx:id="tripForCol" prefWidth="120"/>
             <TableColumn text="👨‍✈️ Driver Name" fx:id="driverNameCol" prefWidth="400"/>
         </columns>
+        <placeholder>
+            <Label text="📭 No bus schedules available" style="-fx-text-fill: #7f8c8d; -fx-font-size: 16px; -fx-padding: 20;"/>
+        </placeholder>
     </TableView>
 
-    <!-- Footer -->
-    <Label text="💡 Tip: Click 'View Notifications' to see bus delays, cancellations, and new bus additions"
-           style="-fx-text-fill: #7f8c8d; -fx-padding: 10;"/>
+    <!-- Footer with Information -->
+    <HBox spacing="10" style="-fx-padding: 10; -fx-background-color: #ecf0f1; -fx-background-radius: 5;">
+        <Label text=" Click 'Notifications' to see bus delays, cancellations, and new bus additions"
+               style="-fx-text-fill: #7f8c8d; -fx-font-size: 12px;"/>
+        <Region HBox.hgrow="ALWAYS"/>
+
+    </HBox>
 </VBox>

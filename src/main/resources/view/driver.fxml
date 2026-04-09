@@ -14,17 +14,17 @@
     </padding>
 
     <!-- Header -->
-    <HBox spacing="10" style="-fx-background-color: #34495e; -fx-padding: 15;">
-        <Label text="Driver Management Panel - HSTU Bus System"
+    <HBox spacing="10" style="-fx-background-color: #34495e; -fx-padding: 15; -fx-background-radius: 10;">
+        <Label text="👨‍✈️ Driver Management Panel - Admin Access"
                style="-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: bold;"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button text="Logout" onAction="#handleLogout"
-                style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15;"/>
+        <Button text="◀ Back to Admin" onAction="#handleLogout"
+                style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5;"/>
     </HBox>
 
-    <TabPane>
+    <TabPane tabClosingPolicy="UNAVAILABLE">
         <!-- Drivers Tab -->
-        <Tab text="Driver List" closable="false">
+        <Tab text="👨‍✈️ Driver List" closable="false">
             <VBox spacing="10">
                 <padding>
                     <Insets top="10" right="10" bottom="10" left="10"/>
@@ -32,62 +32,74 @@
 
                 <!-- Search Bar -->
                 <HBox spacing="10" alignment="CENTER_LEFT">
-                    <Label text="Search Driver:" style="-fx-font-weight: bold;"/>
-                    <TextField fx:id="searchField" promptText="Search by name or phone..."
-                               HBox.hgrow="ALWAYS"/>
-                    <Button text="Refresh" onAction="#handleRefresh"
-                            style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15;"/>
+                    <Label text="🔍 Search Driver:" style="-fx-font-weight: bold;"/>
+                    <TextField fx:id="searchField" promptText="Search by name or phone number..."
+                               HBox.hgrow="ALWAYS"
+                               style="-fx-padding: 8; -fx-background-radius: 5;"/>
+                    <Button text="🔄 Refresh" onAction="#handleRefresh"
+                            style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15; -fx-background-radius: 5;"/>
                 </HBox>
 
                 <!-- Driver Table -->
-                <TableView fx:id="driverTable" prefHeight="300">
+                <TableView fx:id="driverTable" prefHeight="350">
                     <columns>
                         <TableColumn text="Driver Name" fx:id="driverNameCol" prefWidth="350"/>
                         <TableColumn text="Phone Number" fx:id="phoneNumberCol" prefWidth="350"/>
                     </columns>
+                    <placeholder>
+                        <Label text="No drivers found" style="-fx-text-fill: #7f8c8d; -fx-font-size: 14px;"/>
+                    </placeholder>
                 </TableView>
 
                 <!-- Add Driver Form -->
-                <TitledPane text="Add New Driver" animated="false" expanded="true">
+                <TitledPane text="➕ Add New Driver" animated="false" expanded="true">
                     <GridPane hgap="10" vgap="10">
                         <padding>
-                            <Insets top="10" right="10" bottom="10" left="10"/>
+                            <Insets top="15" right="15" bottom="15" left="15"/>
                         </padding>
-                        <Label text="Driver Name:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                        <TextField fx:id="driverNameField" promptText="Enter driver name" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
-                        <Label text="Phone Number:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                        <TextField fx:id="phoneNumberField" promptText="Enter phone number" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                        <Label text="Driver Name:" GridPane.rowIndex="0" GridPane.columnIndex="0" style="-fx-font-weight: bold;"/>
+                        <TextField fx:id="driverNameField" promptText="Enter driver full name"
+                                   GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="300"
+                                   style="-fx-padding: 8; -fx-background-radius: 5;"/>
 
-                        <Button text="Add Driver" onAction="#handleAddDriver"
-                                style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15;"
-                                GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                        <Label text="Phone Number:" GridPane.rowIndex="1" GridPane.columnIndex="0" style="-fx-font-weight: bold;"/>
+                        <TextField fx:id="phoneNumberField" promptText="Enter 11-digit phone number"
+                                   GridPane.rowIndex="1" GridPane.columnIndex="1"
+                                   style="-fx-padding: 8; -fx-background-radius: 5;"/>
 
-                        <Button text="Remove Selected" onAction="#handleRemoveDriver"
-                                style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 15;"
-                                GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                        <HBox spacing="10" GridPane.rowIndex="2" GridPane.columnIndex="0" GridPane.columnSpan="2">
+                            <Button text="✅ Add Driver" onAction="#handleAddDriver"
+                                    style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 20; -fx-background-radius: 5;"/>
+                            <Button text="🗑️ Remove Selected" onAction="#handleRemoveDriver"
+                                    style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-padding: 8 20; -fx-background-radius: 5;"/>
+                        </HBox>
                     </GridPane>
                 </TitledPane>
 
-                <Label fx:id="statusLabel" style="-fx-text-fill: #2ecc71; -fx-font-weight: bold;"/>
+                <Label fx:id="statusLabel" style="-fx-text-fill: #2ecc71; -fx-font-weight: bold; -fx-padding: 5;"/>
             </VBox>
         </Tab>
 
         <!-- Bus Schedule Tab (Read-only for drivers) -->
-        <Tab text="Bus Schedule" closable="false">
+        <Tab text="🚌 Bus Schedule" closable="false">
             <VBox spacing="10">
                 <padding>
                     <Insets top="10" right="10" bottom="10" left="10"/>
                 </padding>
-                <Label text="Current Bus Schedule" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
-                <TableView fx:id="busTable" prefHeight="400">
+                <Label text="Current Bus Schedule (Read Only)"
+                       style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #2c3e50;"/>
+                <TableView fx:id="busTable" prefHeight="450">
                     <columns>
-                        <TableColumn text="Bus No" fx:id="busNumberCol" prefWidth="120"/>
-                        <TableColumn text="Departure" fx:id="departureCol" prefWidth="100"/>
-                        <TableColumn text="From" fx:id="fromCol" prefWidth="150"/>
-                        <TableColumn text="To" fx:id="toCol" prefWidth="150"/>
-                        <TableColumn text="Day" fx:id="dayCol" prefWidth="100"/>
+                        <TableColumn text="🚌 Bus No" fx:id="busNumberCol" prefWidth="150"/>
+                        <TableColumn text="⏰ Departure" fx:id="departureCol" prefWidth="120"/>
+                        <TableColumn text="📍 From" fx:id="fromCol" prefWidth="180"/>
+                        <TableColumn text="🎯 To" fx:id="toCol" prefWidth="180"/>
+                        <TableColumn text="📅 Day" fx:id="dayCol" prefWidth="120"/>
                     </columns>
+                    <placeholder>
+                        <Label text="No bus schedules available" style="-fx-text-fill: #7f8c8d;"/>
+                    </placeholder>
                 </TableView>
             </VBox>
         </Tab>

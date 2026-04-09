@@ -136,7 +136,7 @@ public class DriverController {
             return;
         }
 
-        // Validate phone number (basic validation)
+        // Validate phone number
         if (!phone.matches("\\d{11,}")) {
             statusLabel.setText("Please enter a valid phone number (at least 11 digits)");
             showAlert(Alert.AlertType.WARNING, "Invalid Phone Number", "Please enter a valid phone number (at least 11 digits)");
@@ -229,7 +229,7 @@ public class DriverController {
                     }
 
                     stage.setScene(scene);
-                    stage.setTitle("HSTU Dynamic Bus Schedule - Login");
+                    stage.setTitle("HSTU Dynamic Bus Schedule");
                     statusLabel.setText("Logged out successfully!");
                 } catch (Exception e) {
                     e.printStackTrace();

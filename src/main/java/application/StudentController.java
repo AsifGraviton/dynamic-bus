@@ -8,6 +8,7 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -193,6 +194,41 @@ public class StudentController {
             e.printStackTrace();
             showErrorAlert("Navigation Error", "Could not open notifications: " + e.getMessage());
         }
+    }
+
+    @FXML
+    private void handleLogout() {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                "Are you sure you want to go back to main menu?",
+                ButtonType.YES, ButtonType.NO);
+        confirm.setTitle("Exit");
+        confirm.setHeaderText("Confirm Exit");
+
+        confirm.showAndWait().ifPresent(bt -> {
+            if (bt == ButtonType.YES) {
+                try {
+                    Stage stage = (Stage) busTable.getScene().getWindow();
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/login.fxml"));
+                    Scene scene = new Scene(loader.load(), 500, 500);
+
+                    // Try to load CSS
+                    try {
+                        java.net.URL cssUrl = getClass().getResource("/css/styles.css");
+                        if (cssUrl != null) {
+                            scene.getStylesheets().add(cssUrl.toExternalForm());
+                        }
+                    } catch (Exception e) {
+                        System.out.println("Could not load CSS: " + e.getMessage());
+                    }
+
+                    stage.setScene(scene);
+                    stage.setTitle("HSTU Dynamic Bus Schedule");
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    showErrorAlert("Navigation Error", "Failed to return to main menu: " + e.getMessage());
+                }
+            }
+        });
     }
 
     private void showErrorAlert(String title, String content) {

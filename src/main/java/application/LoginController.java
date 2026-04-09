@@ -3,7 +3,8 @@ package application;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
@@ -16,7 +17,98 @@ public class LoginController {
 
     @FXML private TextField usernameField;
     @FXML private PasswordField passwordField;
-    @FXML private Label statusLabel;
+    @FXML private javafx.scene.control.Label statusLabel;
+    @FXML private javafx.scene.layout.VBox loginPanel;
+    @FXML private javafx.scene.layout.VBox mainButtonsPanel;
+
+    @FXML
+    public void initialize() {
+        // Initially show main buttons, hide login panel
+        if (mainButtonsPanel != null) {
+            mainButtonsPanel.setVisible(true);
+        }
+        if (loginPanel != null) {
+            loginPanel.setVisible(false);
+        }
+    }
+
+    @FXML
+    private void handleAdminLogin() {
+        // Show login panel for admin
+        if (mainButtonsPanel != null) {
+            mainButtonsPanel.setVisible(false);
+        }
+        if (loginPanel != null) {
+            loginPanel.setVisible(true);
+        }
+        statusLabel.setText("Enter Admin Credentials");
+    }
+
+    @FXML
+    private void handleBusSchedule() {
+        // Open student view (bus schedule)
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/student.fxml"));
+            Scene scene = new Scene(loader.load(), 1200, 700);
+
+            // Try to load CSS
+            try {
+                java.net.URL cssUrl = getClass().getResource("/css/styles.css");
+                if (cssUrl != null) {
+                    scene.getStylesheets().add(cssUrl.toExternalForm());
+                }
+            } catch (Exception e) {
+                System.out.println("Could not load CSS: " + e.getMessage());
+            }
+
+            Stage stage = (Stage) usernameField.getScene().getWindow();
+            stage.setScene(scene);
+            stage.setTitle("HSTU Bus Schedule - Student View");
+        } catch (Exception e) {
+            e.printStackTrace();
+            showAlert(Alert.AlertType.ERROR, "Error", "Could not open bus schedule: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void handleDriverInformation() {
+        // Open driver information view (read-only for public)
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/driver_info.fxml"));
+            Scene scene = new Scene(loader.load(), 1000, 600);
+
+            // Try to load CSS
+            try {
+                java.net.URL cssUrl = getClass().getResource("/css/styles.css");
+                if (cssUrl != null) {
+                    scene.getStylesheets().add(cssUrl.toExternalForm());
+                }
+            } catch (Exception e) {
+                System.out.println("Could not load CSS: " + e.getMessage());
+            }
+
+            Stage stage = (Stage) usernameField.getScene().getWindow();
+            stage.setScene(scene);
+            stage.setTitle("HSTU Bus Schedule - Driver Information");
+        } catch (Exception e) {
+            e.printStackTrace();
+            showAlert(Alert.AlertType.ERROR, "Error", "Could not open driver information: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void handleBackToMain() {
+        // Go back to main menu
+        if (mainButtonsPanel != null) {
+            mainButtonsPanel.setVisible(true);
+        }
+        if (loginPanel != null) {
+            loginPanel.setVisible(false);
+        }
+        usernameField.clear();
+        passwordField.clear();
+        statusLabel.setText("");
+    }
 
     @FXML
     private void handleLogin() {
@@ -35,14 +127,10 @@ public class LoginController {
                     FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/admin.fxml"));
                     Scene scene = new Scene(loader.load(), 1200, 700);
                     stage.setScene(scene);
-                } else if ("driver".equalsIgnoreCase(role)) {
-                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/driver.fxml"));
-                    Scene scene = new Scene(loader.load(), 1000, 600);
-                    stage.setScene(scene);
+                    stage.setTitle("HSTU Bus Schedule - Admin Panel");
                 } else {
-                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/student.fxml"));
-                    Scene scene = new Scene(loader.load(), 1200, 700);
-                    stage.setScene(scene);
+                    showAlert(Alert.AlertType.ERROR, "Access Denied", "Only admin can login here. Use Bus Schedule button for viewing schedule.");
+                    handleBackToMain();
                 }
             } else {
                 statusLabel.setText("Invalid username or password");
@@ -53,11 +141,11 @@ public class LoginController {
         }
     }
 
-    @FXML
-    private void handleDriverLogin() {
-        // Auto-fill driver credentials for quick access
-        usernameField.setText("driver");
-        passwordField.setText("driver123");
-        handleLogin();
+    private void showAlert(Alert.AlertType type, String title, String content) {
+        Alert alert = new Alert(type);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.showAndWait();
     }
 }
