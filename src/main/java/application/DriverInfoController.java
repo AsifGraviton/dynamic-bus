@@ -1,5 +1,7 @@
 package application;
 
+import java.awt.Dimension;
+import java.awt.Toolkit;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -24,7 +26,6 @@ public class DriverInfoController {
 
     @FXML
     public void initialize() {
-        // Initialize table columns
         driverNameCol.setCellValueFactory(new PropertyValueFactory<>("driverName"));
         phoneNumberCol.setCellValueFactory(new PropertyValueFactory<>("phoneNumber"));
 
@@ -94,9 +95,9 @@ public class DriverInfoController {
         try {
             Stage stage = (Stage) driverTable.getScene().getWindow();
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/login.fxml"));
-            Scene scene = new Scene(loader.load(), 500, 500);
+            Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+            Scene scene = new Scene(loader.load(), screenSize.getWidth(), screenSize.getHeight());
 
-            // Try to load CSS
             try {
                 java.net.URL cssUrl = getClass().getResource("/css/styles.css");
                 if (cssUrl != null) {
@@ -108,6 +109,7 @@ public class DriverInfoController {
 
             stage.setScene(scene);
             stage.setTitle("HSTU Dynamic Bus Schedule");
+            stage.setMaximized(true);
         } catch (Exception e) {
             e.printStackTrace();
             showAlert(Alert.AlertType.ERROR, "Navigation Error", "Failed to return to main menu: " + e.getMessage());

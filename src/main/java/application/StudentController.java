@@ -9,6 +9,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -17,6 +18,8 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Stage;
 import model.Bus;
 
+import java.awt.Dimension;
+import java.awt.Toolkit;
 import java.sql.*;
 
 public class StudentController {
@@ -30,6 +33,8 @@ public class StudentController {
     @FXML private TableColumn<Bus, String> tripForCol;
     @FXML private TableColumn<Bus, String> driverNameCol;
     @FXML private TextField searchField;
+    @FXML private ComboBox<String> dayFilter;
+    @FXML private ComboBox<String> tripFilter;
 
     private final ObservableList<Bus> busList = FXCollections.observableArrayList();
     private FilteredList<Bus> filteredData;
@@ -72,16 +77,48 @@ public class StudentController {
             }
         });
 
+        // Initialize filters
+        dayFilter.getItems().addAll("All", "Weekday", "Friday", "Saturday");
+        dayFilter.getSelectionModel().select("All");
+
+        tripFilter.getItems().addAll("All", "Student", "Teacher", "Stuff");
+        tripFilter.getSelectionModel().select("All");
+
         loadBuses();
         setupSearchFilter();
     }
 
     private void loadBuses() {
         busList.clear();
-        try (Connection conn = DBUtil.connect();
-             PreparedStatement ps = conn.prepareStatement("SELECT * FROM buses ORDER BY day_type, departure_time");
-             ResultSet rs = ps.executeQuery()) {
 
+        // Build query with filters
+        String sql = "SELECT * FROM buses";
+        String dayFilterValue = dayFilter.getSelectionModel().getSelectedItem();
+        String tripFilterValue = tripFilter.getSelectionModel().getSelectedItem();
+
+        boolean whereAdded = false;
+        if (dayFilterValue != null && !"All".equals(dayFilterValue)) {
+            sql += " WHERE day_type=?";
+            whereAdded = true;
+        }
+        if (tripFilterValue != null && !"All".equals(tripFilterValue)) {
+            sql += whereAdded ? " AND" : " WHERE";
+            sql += " trip_for=?";
+        }
+        sql += " ORDER BY day_type, departure_time";
+
+        try (Connection conn = DBUtil.connect();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            int idx = 1;
+            if (dayFilterValue != null && !"All".equals(dayFilterValue)) {
+                ps.setString(idx++, dayFilterValue);
+            }
+            if (tripFilterValue != null && !"All".equals(tripFilterValue)) {
+                ps.setString(idx++, tripFilterValue);
+            }
+
+            ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 busList.add(new Bus(
                         rs.getInt("id"),
@@ -95,7 +132,7 @@ public class StudentController {
                 ));
             }
 
-            // Set up filtered list
+            // Set up filtered list for search
             filteredData = new FilteredList<>(busList, p -> true);
 
             // Wrap the FilteredList in a SortedList
@@ -104,6 +141,11 @@ public class StudentController {
 
             // Set the table items
             busTable.setItems(sortedData);
+
+            // Apply search filter if there's text
+            if (searchField.getText() != null && !searchField.getText().isEmpty()) {
+                applySearchFilter();
+            }
 
         } catch (SQLException e) {
             e.printStackTrace();
@@ -114,68 +156,67 @@ public class StudentController {
     private void setupSearchFilter() {
         // Add listener to search field for real-time filtering
         searchField.textProperty().addListener((observable, oldValue, newValue) -> {
-            if (filteredData != null) {
-                filteredData.setPredicate(bus -> {
-                    // If filter text is empty, show all buses
-                    if (newValue == null || newValue.isEmpty()) {
-                        return true;
-                    }
-
-                    // Convert filter text to lower case for case-insensitive search
-                    String lowerCaseFilter = newValue.toLowerCase();
-
-                    // Check all fields for the search term
-                    if (bus.getBusNumber().toLowerCase().contains(lowerCaseFilter)) {
-                        return true;
-                    } else if (bus.getFromPlace().toLowerCase().contains(lowerCaseFilter)) {
-                        return true;
-                    } else if (bus.getToPlace().toLowerCase().contains(lowerCaseFilter)) {
-                        return true;
-                    } else if (bus.getDayType().toLowerCase().contains(lowerCaseFilter)) {
-                        return true;
-                    } else if (bus.getTripFor().toLowerCase().contains(lowerCaseFilter)) {
-                        return true;
-                    } else if (bus.getDriverName().toLowerCase().contains(lowerCaseFilter)) {
-                        return true;
-                    } else if (bus.getDepartureTime().toLowerCase().contains(lowerCaseFilter)) {
-                        return true;
-                    }
-                    return false; // Does not match
-                });
-            }
+            applySearchFilter();
         });
     }
 
-    @FXML
-    private void handleSearch() {
-        // This method is called when Enter is pressed or button is clicked
-        // The real-time filtering is already handled by the listener above
-        // This method exists for compatibility with FXML onAction attribute
-        if (searchField.getText() != null && filteredData != null) {
+    private void applySearchFilter() {
+        if (filteredData != null) {
+            String searchText = searchField.getText();
             filteredData.setPredicate(bus -> {
-                String filter = searchField.getText().toLowerCase();
-                return bus.getBusNumber().toLowerCase().contains(filter) ||
-                        bus.getFromPlace().toLowerCase().contains(filter) ||
-                        bus.getToPlace().toLowerCase().contains(filter) ||
-                        bus.getDayType().toLowerCase().contains(filter) ||
-                        bus.getTripFor().toLowerCase().contains(filter) ||
-                        bus.getDriverName().toLowerCase().contains(filter) ||
-                        bus.getDepartureTime().toLowerCase().contains(filter);
+                // If filter text is empty, show all buses
+                if (searchText == null || searchText.isEmpty()) {
+                    return true;
+                }
+
+                // Convert filter text to lower case for case-insensitive search
+                String lowerCaseFilter = searchText.toLowerCase();
+
+                // Check all fields for the search term
+                if (bus.getBusNumber().toLowerCase().contains(lowerCaseFilter)) {
+                    return true;
+                } else if (bus.getFromPlace().toLowerCase().contains(lowerCaseFilter)) {
+                    return true;
+                } else if (bus.getToPlace().toLowerCase().contains(lowerCaseFilter)) {
+                    return true;
+                } else if (bus.getDayType().toLowerCase().contains(lowerCaseFilter)) {
+                    return true;
+                } else if (bus.getTripFor().toLowerCase().contains(lowerCaseFilter)) {
+                    return true;
+                } else if (bus.getDriverName().toLowerCase().contains(lowerCaseFilter)) {
+                    return true;
+                } else if (bus.getDepartureTime().toLowerCase().contains(lowerCaseFilter)) {
+                    return true;
+                }
+                return false; // Does not match
             });
         }
     }
 
     @FXML
+    private void handleSearch() {
+        // Real-time filtering is already handled by the listener
+        // This method exists for compatibility
+        applySearchFilter();
+    }
+
+    @FXML
     private void handleRefresh() {
         loadBuses();
-        searchField.clear(); // Clear search on refresh
+        searchField.clear();
+    }
+
+    @FXML
+    private void handleFilterChanged() {
+        loadBuses();
     }
 
     @FXML
     private void handleViewNotifications() {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/student_notifications.fxml"));
-            Scene scene = new Scene(loader.load(), 1000, 650);
+            Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+            Scene scene = new Scene(loader.load(), screenSize.getWidth(), screenSize.getHeight());
 
             // Try to load CSS
             try {
@@ -190,6 +231,7 @@ public class StudentController {
             Stage stage = (Stage) busTable.getScene().getWindow();
             stage.setScene(scene);
             stage.setTitle("HSTU Bus Schedule - Notifications");
+            stage.setMaximized(true);
         } catch (Exception e) {
             e.printStackTrace();
             showErrorAlert("Navigation Error", "Could not open notifications: " + e.getMessage());
@@ -209,7 +251,8 @@ public class StudentController {
                 try {
                     Stage stage = (Stage) busTable.getScene().getWindow();
                     FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/login.fxml"));
-                    Scene scene = new Scene(loader.load(), 500, 500);
+                    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+                    Scene scene = new Scene(loader.load(), screenSize.getWidth(), screenSize.getHeight());
 
                     // Try to load CSS
                     try {
@@ -223,6 +266,7 @@ public class StudentController {
 
                     stage.setScene(scene);
                     stage.setTitle("HSTU Dynamic Bus Schedule");
+                    stage.setMaximized(true);
                 } catch (Exception e) {
                     e.printStackTrace();
                     showErrorAlert("Navigation Error", "Failed to return to main menu: " + e.getMessage());

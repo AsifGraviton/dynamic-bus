@@ -1,5 +1,6 @@
 package application;
-
+import java.awt.Dimension;
+import java.awt.Toolkit;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -621,7 +622,8 @@ public class AdminController {
                 try {
                     Stage stage = (Stage) busTable.getScene().getWindow();
                     FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/login.fxml"));
-                    Scene scene = new Scene(loader.load(), 500, 500);
+                    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+                    Scene scene = new Scene(loader.load(), screenSize.getWidth(), screenSize.getHeight());
 
                     try {
                         java.net.URL cssUrl = getClass().getResource("/css/styles.css");
@@ -634,6 +636,7 @@ public class AdminController {
 
                     stage.setScene(scene);
                     stage.setTitle("HSTU Dynamic Bus Schedule");
+                    stage.setMaximized(true);
                 } catch (Exception e) {
                     e.printStackTrace();
                     showAlert(Alert.AlertType.ERROR, "Logout Error", "Failed to logout: " + e.getMessage());

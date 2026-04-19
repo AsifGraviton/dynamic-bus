@@ -51,7 +51,7 @@ public class DBUtil {
             ResultSet rs = ps.executeQuery();
             if (rs.next() && rs.getInt(1) == 0) {
                 PreparedStatement ins = conn.prepareStatement("INSERT INTO users(username,password,role) VALUES (?,?,?)");
-                ins.setString(1, "admin"); ins.setString(2, "admin123"); ins.setString(3, "admin"); ins.executeUpdate();
+                ins.setString(1, "admin"); ins.setString(2, "2202024"); ins.setString(3, "admin"); ins.executeUpdate();
                 ins.setString(1, "student"); ins.setString(2, "student123"); ins.setString(3, "student"); ins.executeUpdate();
                 ins.setString(1, "driver"); ins.setString(2, "driver123"); ins.setString(3, "driver"); ins.executeUpdate();
                 ins.close();

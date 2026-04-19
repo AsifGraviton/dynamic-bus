@@ -1,5 +1,6 @@
 package application;
-
+import java.awt.Dimension;
+import java.awt.Toolkit;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -206,7 +207,7 @@ public class DriverController {
     @FXML
     private void handleLogout() {
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
-                "Are you sure you want to logout?",
+                "Are you sure you want to go back to admin panel?",
                 ButtonType.YES, ButtonType.NO);
         confirm.setTitle("Logout");
         confirm.setHeaderText("Confirm Logout");
@@ -215,8 +216,9 @@ public class DriverController {
             if (bt == ButtonType.YES) {
                 try {
                     Stage stage = (Stage) driverTable.getScene().getWindow();
-                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/login.fxml"));
-                    Scene scene = new Scene(loader.load(), 500, 500);
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/admin.fxml"));
+                    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+                    Scene scene = new Scene(loader.load(), screenSize.getWidth(), screenSize.getHeight());
 
                     // Try to load CSS
                     try {
@@ -229,7 +231,8 @@ public class DriverController {
                     }
 
                     stage.setScene(scene);
-                    stage.setTitle("HSTU Dynamic Bus Schedule");
+                    stage.setTitle("HSTU Bus Schedule - Admin Panel");
+                    stage.setMaximized(true);
                     statusLabel.setText("Logged out successfully!");
                 } catch (Exception e) {
                     e.printStackTrace();

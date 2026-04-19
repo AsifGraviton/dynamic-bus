@@ -4,11 +4,13 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
+import java.awt.Dimension;
+import java.awt.Toolkit;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -49,7 +51,8 @@ public class LoginController {
         // Open student view (bus schedule)
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/student.fxml"));
-            Scene scene = new Scene(loader.load(), 1200, 700);
+            Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+            Scene scene = new Scene(loader.load(), screenSize.getWidth(), screenSize.getHeight());
 
             // Try to load CSS
             try {
@@ -64,6 +67,7 @@ public class LoginController {
             Stage stage = (Stage) usernameField.getScene().getWindow();
             stage.setScene(scene);
             stage.setTitle("HSTU Bus Schedule - Student View");
+            stage.setMaximized(true);
         } catch (Exception e) {
             e.printStackTrace();
             showAlert(Alert.AlertType.ERROR, "Error", "Could not open bus schedule: " + e.getMessage());
@@ -75,7 +79,8 @@ public class LoginController {
         // Open driver information view (read-only for public)
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/driver_info.fxml"));
-            Scene scene = new Scene(loader.load(), 1000, 600);
+            Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+            Scene scene = new Scene(loader.load(), screenSize.getWidth(), screenSize.getHeight());
 
             // Try to load CSS
             try {
@@ -90,6 +95,7 @@ public class LoginController {
             Stage stage = (Stage) usernameField.getScene().getWindow();
             stage.setScene(scene);
             stage.setTitle("HSTU Bus Schedule - Driver Information");
+            stage.setMaximized(true);
         } catch (Exception e) {
             e.printStackTrace();
             showAlert(Alert.AlertType.ERROR, "Error", "Could not open driver information: " + e.getMessage());
@@ -125,9 +131,11 @@ public class LoginController {
                 Stage stage = (Stage) usernameField.getScene().getWindow();
                 if ("admin".equalsIgnoreCase(role)) {
                     FXMLLoader loader = new FXMLLoader(getClass().getResource("/view/admin.fxml"));
-                    Scene scene = new Scene(loader.load(), 1200, 700);
+                    Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+                    Scene scene = new Scene(loader.load(), screenSize.getWidth(), screenSize.getHeight());
                     stage.setScene(scene);
                     stage.setTitle("HSTU Bus Schedule - Admin Panel");
+                    stage.setMaximized(true);
                 } else {
                     showAlert(Alert.AlertType.ERROR, "Access Denied", "Only admin can login here. Use Bus Schedule button for viewing schedule.");
                     handleBackToMain();

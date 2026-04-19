@@ -20,7 +20,10 @@ public class Main extends Application {
         }
 
         Parent root = FXMLLoader.load(fxmlUrl);
-        Scene scene = new Scene(root, 500, 500);
+
+        // Get screen dimensions
+        java.awt.Dimension screenSize = java.awt.Toolkit.getDefaultToolkit().getScreenSize();
+        Scene scene = new Scene(root, screenSize.getWidth(), screenSize.getHeight());
 
         // Try to load CSS
         try {
@@ -34,10 +37,10 @@ public class Main extends Application {
             System.out.println("Could not load CSS: " + e.getMessage());
         }
 
-        primaryStage.setTitle("Dynamic Bus Schedule System");
+        primaryStage.setTitle("HSTU Dynamic Bus Schedule");
         primaryStage.setScene(scene);
-        primaryStage.setMinWidth(800);
-        primaryStage.setMinHeight(600);
+        primaryStage.setMaximized(true);
+        // REMOVED: primaryStage.setFullScreen(true); - This causes the ESC notification
         primaryStage.show();
     }
 
